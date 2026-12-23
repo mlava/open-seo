@@ -49,12 +49,20 @@ export type CitationRunResult = {
  * does, so forcing is arguably the closer analogue of what a person sees, not
  * the further one.
  *
- * Applied only to the assistants that treat search as an optional tool.
+ * Applied only to ChatGPT; Claude gets `SEARCH_INSTRUCTION` instead.
  * Perplexity searches on every request and exposes no tool to force, and
  * Gemini and Grok are deliberately left on auto so the next run isolates this
- * change to the two providers that were failing.
+ * change to the providers that were failing.
  */
 const FORCE_SEARCH = "required" as const;
+
+/**
+ * Current Claude models reject a forced tool choice with a 400, so Claude is
+ * told to search instead. This is an instruction, not a guarantee: an answer
+ * that still skips the search is recorded as citing nothing.
+ */
+const SEARCH_INSTRUCTION =
+  "Always use the web_search tool before answering, and base your answer on the results.";
 
 /**
  * Each provider's key is an instance-wide Worker secret: the tracker spends the
@@ -73,7 +81,7 @@ const PROVIDER_ENV: Record<
   anthropic: {
     apiKey: "ANTHROPIC_API_KEY",
     model: "AI_CITATION_MODEL_ANTHROPIC",
-    defaultModel: "claude-sonnet-4-5",
+    defaultModel: "claude-sonnet-5-6",
   },
   google: {
     apiKey: "GOOGLE_GENERATIVE_AI_API_KEY",
@@ -199,7 +207,7 @@ async function callProvider(
       return generateText({
         model: anthropic(modelId),
         tools: { web_search: anthropic.tools.webSearch_20250305({}) },
-        toolChoice: FORCE_SEARCH,
+        system: SEARCH_INSTRUCTION,
         prompt,
       });
     }

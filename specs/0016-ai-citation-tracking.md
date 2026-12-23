@@ -33,7 +33,7 @@ whichever keys exist:
 | Provider   | Secret                         | Default model (override)                   |
 | ---------- | ------------------------------ | ------------------------------------------ |
 | ChatGPT    | `OPENAI_API_KEY`               | `gpt-6.2-sol` (`AI_CITATION_MODEL_OPENAI`) |
-| Claude     | `ANTHROPIC_API_KEY`            | `claude-sonnet-4-5` (`..._ANTHROPIC`)      |
+| Claude     | `ANTHROPIC_API_KEY`            | `claude-sonnet-5-6` (`..._ANTHROPIC`)      |
 | Gemini     | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.5-flash` (`..._GOOGLE`)          |
 | Perplexity | `PERPLEXITY_API_KEY`           | `sonar-pro` (`..._PERPLEXITY`)             |
 | Grok       | `XAI_API_KEY`                  | `grok-4` (`..._XAI`)                       |
@@ -151,8 +151,11 @@ the decision was not stable — the same prompt grounded in one run and not in
 another 40 minutes later. Claude was little better at 23 of 32. Neither the
 `ungrounded` state nor the prose-mention fix rescues this: across 36 ChatGPT
 answers totalling 88k characters the brand name appears zero times, so there
-was nothing for a mention to catch. The assistants that treat search as an
-optional tool are therefore asked with `toolChoice: "required"`.
+was nothing for a mention to catch. ChatGPT is therefore asked with
+`toolChoice: "required"`. Claude was too, until `claude-sonnet-4-5` was retired
+on 2026-11-30: its successors reject a forced tool choice with a 400, so Claude
+is now told to search by a system instruction. That is not a guarantee, so watch
+Claude's `ungrounded` rate.
 
 This trades "what a user sees" for "when it searches, does it find you", and
 that trade is worth naming. It was made because the untraded column was 94%
