@@ -190,3 +190,29 @@ export const aiCitationTrackingCitations = pgTable(
     ),
   ],
 );
+
+// A project's own SerpApi key, overriding the instance-wide SERPAPI_KEY secret
+// for that project's citation tracking. No row means "use the shared key".
+export const serpapiConnections = pgTable(
+  "serpapi_connections",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    // Encrypted at rest under BETTER_AUTH_SECRET; never returned to the client.
+    apiKeyEncrypted: text("api_key_encrypted").notNull(),
+    // Last four characters, so settings can show which key is in use.
+    keyHint: text("key_hint").notNull(),
+    connectedByUserId: text("connected_by_user_id").notNull(),
+    createdAt: text("created_at").notNull().default(isoNow),
+    updatedAt: text("updated_at").notNull().default(isoNow),
+  },
+  (table) => [
+    uniqueIndex("serpapi_connections_project_idx").on(table.projectId),
+    index("serpapi_connections_organization_idx").on(table.organizationId),
+  ],
+);

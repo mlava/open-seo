@@ -19,15 +19,15 @@ import {
   parseAliases,
   providersForPrompt,
 } from "./citationHelpers";
-import { runCitationPrompt } from "./citationClient";
+import {
+  getConfiguredCitationProviders,
+  runCitationPrompt,
+} from "./citationClient";
 
 /** Providers for one prompt run concurrently; prompts are one Workflow step each. */
 const PROVIDER_CONCURRENCY = 5;
 
-async function loadRunPlan(
-  runId: string,
-  configured: readonly CitationProvider[],
-) {
+async function loadRunPlan(runId: string) {
   const run = (
     await db
       .select()
@@ -57,17 +57,14 @@ async function loadRunPlan(
     run,
     config,
     prompts,
-    configured,
+    configured: await getConfiguredCitationProviders(run.projectId),
     projectDefault: parseCitationProviders(config.providers),
   };
 }
 
 /** Step 1 of the Workflow: freeze the work list and mark the run running. */
-export async function planRun(
-  runId: string,
-  configured: readonly CitationProvider[],
-) {
-  const { run, prompts, projectDefault } = await loadRunPlan(runId, configured);
+export async function planRun(runId: string) {
+  const { run, prompts, configured, projectDefault } = await loadRunPlan(runId);
   const planned = prompts
     .map((prompt) => ({
       promptId: prompt.id,
@@ -95,15 +92,9 @@ export async function planRun(
  * Tasks already recorded for this run are skipped, so a step retry after a
  * partial pass never re-spends the API budget on work that already landed.
  */
-export async function runPromptTask(
-  runId: string,
-  promptId: string,
-  configured: readonly CitationProvider[],
-) {
-  const { run, config, prompts, projectDefault } = await loadRunPlan(
-    runId,
-    configured,
-  );
+export async function runPromptTask(runId: string, promptId: string) {
+  const { run, config, prompts, configured, projectDefault } =
+    await loadRunPlan(runId);
   const prompt = prompts.find((entry) => entry.id === promptId);
   if (!prompt) return { skipped: true as const };
 
@@ -170,7 +161,11 @@ async function storeProviderResponse(input: {
     provider: input.provider,
   };
   try {
-    const result = await runCitationPrompt(input.provider, input.prompt.prompt);
+    const result = await runCitationPrompt(
+      input.provider,
+      input.prompt.prompt,
+      input.projectId,
+    );
     const rows = buildCitationRows(result.sources, {
       responseId,
       projectId: input.projectId,

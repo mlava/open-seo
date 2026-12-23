@@ -129,6 +129,7 @@ export const {
   bingAiCitationSnapshots,
   bingAiPageCitations,
   bingAiQueryCitations,
+  serpapiConnections,
   aiCitationTrackingConfigs,
   aiCitationTrackingPrompts,
   aiCitationTrackingTags,

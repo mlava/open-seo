@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import { getOptionalEnvValue } from "@/server/lib/runtime-env";
+import { SerpApiKeyService } from "./SerpApiKeyService";
 import { isGroundingRedirect } from "./citationHelpers";
 import {
   CITATION_PROVIDERS,
@@ -56,8 +57,9 @@ export type CitationRunResult = {
 const FORCE_SEARCH = "required" as const;
 
 /**
- * Each provider's key is an instance-wide Worker secret, not per-project: the
- * tracker spends the operator's own API budget rather than resold credits.
+ * Each provider's key is an instance-wide Worker secret: the tracker spends the
+ * operator's own API budget rather than resold credits. SerpApi alone can be
+ * overridden per project, see `SerpApiKeyService`.
  */
 const PROVIDER_ENV: Record<
   CitationProvider,
@@ -111,20 +113,17 @@ const PROVIDER_ENV: Record<
   },
 };
 
-export async function hasCitationProviderKey(
-  provider: CitationProvider,
-): Promise<boolean> {
-  return Boolean(await getOptionalEnvValue(PROVIDER_ENV[provider].apiKey));
-}
-
-/** The providers this instance actually holds a key for. */
-export async function getConfiguredCitationProviders(): Promise<
-  CitationProvider[]
-> {
+/** The providers this project can use: instance secrets plus its own SerpApi key. */
+export async function getConfiguredCitationProviders(
+  projectId: string,
+): Promise<CitationProvider[]> {
+  const hasProjectSerpApiKey = await SerpApiKeyService.hasProjectKey(projectId);
   const configured = await Promise.all(
-    CITATION_PROVIDERS.map(async (provider) =>
-      (await hasCitationProviderKey(provider)) ? provider : null,
-    ),
+    CITATION_PROVIDERS.map(async (provider) => {
+      const envName = PROVIDER_ENV[provider].apiKey;
+      if (envName === "SERPAPI_KEY" && hasProjectSerpApiKey) return provider;
+      return (await getOptionalEnvValue(envName)) ? provider : null;
+    }),
   );
   return configured.filter((provider): provider is CitationProvider =>
     Boolean(provider),
@@ -138,9 +137,13 @@ export function citationProviderKeyEnvName(provider: CitationProvider): string {
 export async function runCitationPrompt(
   provider: CitationProvider,
   prompt: string,
+  projectId: string,
 ): Promise<CitationRunResult> {
   const spec = PROVIDER_ENV[provider];
-  const apiKey = await getOptionalEnvValue(spec.apiKey);
+  const apiKey =
+    spec.apiKey === "SERPAPI_KEY"
+      ? await SerpApiKeyService.resolveKey(projectId)
+      : await getOptionalEnvValue(spec.apiKey);
   if (!apiKey) throw new CitationProviderNotConfiguredError(provider);
   const modelId = (await getOptionalEnvValue(spec.model)) ?? spec.defaultModel;
 

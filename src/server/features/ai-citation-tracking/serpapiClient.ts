@@ -10,6 +10,7 @@ import type { CitationSource } from "./citationClient";
  */
 
 const SERPAPI_URL = "https://serpapi.com/search.json";
+const SERPAPI_ACCOUNT_URL = "https://serpapi.com/account.json";
 /** Long enough for an AI answer to generate, short enough not to eat the step. */
 const REQUEST_TIMEOUT_MS = 60_000;
 
@@ -102,6 +103,27 @@ export function parseSerpApiAnswer(payload: unknown): SerpApiAnswer {
     );
   }
   return { answerText, sources: [...seen.values()] };
+}
+
+/** Check a key against SerpApi's account endpoint, which is free to call. */
+export async function checkSerpApiKey(
+  apiKey: string,
+  fetchImpl: SerpApiFetch = fetch,
+): Promise<"valid" | "invalid" | "unavailable"> {
+  const url = new URL(SERPAPI_ACCOUNT_URL);
+  url.searchParams.set("api_key", apiKey);
+  try {
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.ok) return "valid";
+    return response.status === 401 || response.status === 403
+      ? "invalid"
+      : "unavailable";
+  } catch {
+    // The request URL carries the key, so the error is dropped, not logged.
+    return "unavailable";
+  }
 }
 
 async function serpApiRequest(

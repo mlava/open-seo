@@ -62,8 +62,12 @@ from `/previous-versions/` flagged `is_retired`), there is no public Copilot
 answers API, Bing Webmaster's AI performance report is CSV-only (specs/0015),
 and Google publishes no AI Overview API. Scraping via SerpApi is the only route.
 
-All three share one `SERPAPI_KEY`, so the key enables the set and the per-project
-and per-prompt provider toggles decide which actually run.
+All three share one SerpApi key, so the key enables the set and the per-project
+and per-prompt provider toggles decide which actually run. A project can store
+its own key in project settings (`serpapi_connections`, encrypted under
+`BETTER_AUTH_SECRET`); otherwise it uses the instance's `SERPAPI_KEY`. A stored
+key that fails never falls back to the shared one, because that would bill the
+wrong account.
 
 **Cost is the real constraint, and it is not ours to meter.** SerpApi bills per
 search: prompts × engines per run, plus one extra whenever an AI Overview
@@ -293,8 +297,9 @@ over time rather than pointing at anything on demand.
 
 ## Deployment
 
-Provider keys are instance-wide Worker secrets, not per-project rows — the
-tracker spends the operator's own budget rather than resold credits.
+Provider keys are instance-wide Worker secrets — the tracker spends the
+operator's own budget rather than resold credits. SerpApi is the one exception:
+a project may override it with its own stored key.
 
 Note that `package.json` has two unrelated deploy paths: `deploy` runs
 `wrangler deploy` configured entirely by `wrangler.jsonc`, while
@@ -305,8 +310,8 @@ provider keys must be set with `wrangler secret put` and any
 
 ## Out of scope
 
-No per-project provider keys — this is an operator-funded feature, and storing
-user API keys would change its security posture entirely. No cross-project
+No per-project keys for the assistants, only for SerpApi, where per-search
+billing makes separate accounts worth the stored credential. No cross-project
 rollups. No automatic prompt suggestion. No competitor tracking beyond the
 brand aliases already used for citation matching; share-of-voice against named
 competitors is Brand Lookup's job today and would need a different data model

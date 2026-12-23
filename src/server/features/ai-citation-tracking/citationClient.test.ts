@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { extractSources, resolveGroundingRedirects } from "./citationClient";
+
+// Loads the database and auth modules, which need the Workers runtime.
+vi.mock("./SerpApiKeyService", () => ({ SerpApiKeyService: {} }));
 
 describe("extractSources", () => {
   it("keeps url sources, drops non-url sources, and dedupes by url", () => {

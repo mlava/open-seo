@@ -57,7 +57,7 @@ async function getOverview(projectId: string, runId?: string) {
     )[0] ?? null;
 
   const [configuredProviders, promptRows, tags, runs] = await Promise.all([
-    getConfiguredCitationProviders(),
+    getConfiguredCitationProviders(projectId),
     db
       .select()
       .from(aiCitationTrackingPrompts)
@@ -361,7 +361,7 @@ async function createRun(projectId: string, trigger: "manual" | "scheduled") {
       "VALIDATION_ERROR",
       "Add at least one enabled prompt before running the tracker",
     );
-  const configured = await getConfiguredCitationProviders();
+  const configured = await getConfiguredCitationProviders(projectId);
   const selected = parseCitationProviders(config.providers).filter((provider) =>
     configured.includes(provider),
   );
@@ -404,8 +404,8 @@ async function advanceSchedule(id: string) {
 }
 
 /**
- * Each Workflow step runs in its own invocation, so the configured-provider
- * set is resolved per step rather than threaded through the workflow payload.
+ * Each Workflow step runs in its own invocation, so planRun and runPromptTask
+ * resolve the project's configured providers themselves, not from the payload.
  */
 export const AiCitationTrackingService = {
   getOverview,
@@ -415,10 +415,8 @@ export const AiCitationTrackingService = {
   updatePrompt,
   removePrompt,
   createRun,
-  planRun: async (runId: string) =>
-    planRun(runId, await getConfiguredCitationProviders()),
-  runPromptTask: async (runId: string, promptId: string) =>
-    runPromptTask(runId, promptId, await getConfiguredCitationProviders()),
+  planRun,
+  runPromptTask,
   finalizeRun,
   listDueConfigs,
   advanceSchedule,
