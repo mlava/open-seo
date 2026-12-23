@@ -30,13 +30,13 @@ Each assistant is called **directly, with the operator's own API key and that
 provider's native web search**. Five assistants, each optional — the tab enables
 whichever keys exist:
 
-| Provider   | Secret                         | Default model (override)              |
-| ---------- | ------------------------------ | ------------------------------------- |
-| ChatGPT    | `OPENAI_API_KEY`               | `gpt-5` (`AI_CITATION_MODEL_OPENAI`)  |
-| Claude     | `ANTHROPIC_API_KEY`            | `claude-sonnet-4-5` (`..._ANTHROPIC`) |
-| Gemini     | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.5-flash` (`..._GOOGLE`)     |
-| Perplexity | `PERPLEXITY_API_KEY`           | `sonar-pro` (`..._PERPLEXITY`)        |
-| Grok       | `XAI_API_KEY`                  | `grok-4` (`..._XAI`)                  |
+| Provider   | Secret                         | Default model (override)                   |
+| ---------- | ------------------------------ | ------------------------------------------ |
+| ChatGPT    | `OPENAI_API_KEY`               | `gpt-6.2-sol` (`AI_CITATION_MODEL_OPENAI`) |
+| Claude     | `ANTHROPIC_API_KEY`            | `claude-sonnet-4-5` (`..._ANTHROPIC`)      |
+| Gemini     | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.5-flash` (`..._GOOGLE`)          |
+| Perplexity | `PERPLEXITY_API_KEY`           | `sonar-pro` (`..._PERPLEXITY`)             |
+| Grok       | `XAI_API_KEY`                  | `grok-4` (`..._XAI`)                       |
 
 Models are env-overridable because provider catalogues churn faster than our
 release cycle — `gemini-2.5-pro` was closed to new API keys mid-build, and a

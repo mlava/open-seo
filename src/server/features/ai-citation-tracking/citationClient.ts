@@ -66,7 +66,7 @@ const PROVIDER_ENV: Record<
   openai: {
     apiKey: "OPENAI_API_KEY",
     model: "AI_CITATION_MODEL_OPENAI",
-    defaultModel: "gpt-5",
+    defaultModel: "gpt-6.2-sol",
   },
   anthropic: {
     apiKey: "ANTHROPIC_API_KEY",
