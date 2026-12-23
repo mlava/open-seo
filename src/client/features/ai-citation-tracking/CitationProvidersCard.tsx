@@ -7,7 +7,8 @@ import {
 import { ProviderBadge } from "./citationParts";
 
 /**
- * "Connected" means the Worker secret is present. Mirrors the connection cards
+ * "Connected" means the Worker secret is present or, for the SerpApi surfaces,
+ * the project has its own key. Mirrors the connection cards
  * on the Stripe, PageSpeed and Bing tabs.
  *
  * The three search surfaces deliberately share one secret: SerpApi is a single
@@ -47,7 +48,8 @@ export function CitationProvidersCard({
           <h2 className="font-semibold">AI providers</h2>
           <p className="mt-1 text-sm text-base-content/65">
             Each assistant is called with your own API key and its native web
-            search. Set a key as a Worker secret to enable that provider.
+            search. Set a key as a Worker secret to enable that provider. The
+            SerpApi key can also be set per project in project settings.
           </p>
 
           {configured.length > 0 ? (

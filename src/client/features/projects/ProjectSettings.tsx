@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
+import { SerpApiKeyCard } from "@/client/features/ai-citation-tracking/SerpApiKeyCard";
 import { BingConnectionCard } from "@/client/features/bing/BingConnectionCard";
 import { VercelConnectionCard } from "@/client/features/vercel/VercelConnectionCard";
 import { PagespeedConnectionCard } from "@/client/features/pagespeed/PagespeedConnectionCard";
@@ -81,6 +82,12 @@ export function ProjectSettings({ projectId }: { projectId: string }) {
       <section id="pagespeed" className="space-y-3 scroll-mt-6">
         <h2 className="text-sm font-medium text-base-content/50">PageSpeed</h2>
         <PagespeedConnectionCard projectId={projectId} />
+      </section>
+
+      <section id="serpapi" className="space-y-3 scroll-mt-6">
+        <h2 className="text-sm font-medium text-base-content/50">SerpApi</h2>
+        {/* key drops a half-typed secret when switching projects */}
+        <SerpApiKeyCard key={project.id} projectId={projectId} />
       </section>
 
       <section id="stripe" className="space-y-3 scroll-mt-6">
